@@ -1,0 +1,17 @@
+@import "tailwindcss";
+/* Palette is locked: default Tailwind colors (including blue) are removed. */
+@theme {
+  --color-*: initial;
+  --color-primary: #E53935; --color-dark: #C62828; --color-white: #FFFFFF;
+  --color-soft: #FFF8F7; --color-ink: #222222; --color-muted: #777777;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+body { @apply bg-white text-ink font-sans antialiased; accent-color: #E53935; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid #E53935; outline-offset: 2px; }
+::selection { background: #E53935; color: #fff; }
+h1,h2,h3 { @apply font-extrabold tracking-tight; }
+.btn { @apply inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 font-semibold text-white transition hover:bg-dark disabled:opacity-50 cursor-pointer; }
+.btn-alt { @apply bg-white text-primary ring-1 ring-primary/30 hover:bg-soft; }
+.card { @apply rounded-2xl border border-primary/10 bg-white p-5 shadow-sm shadow-primary/10; }
+.input { @apply w-full rounded-xl border border-ink/15 bg-white px-4 py-2.5 focus:border-primary focus:outline-none; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
