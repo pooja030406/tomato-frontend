@@ -15,7 +15,7 @@ import './index.css'
 function App() {
   const { user } = useAuth()
   return (
-    <CartProvider key={user?.name ?? 'guest'}>
+    <CartProvider key={user?.id ?? 'guest'}>
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Auth key="login" mode="login" />} />

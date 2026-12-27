@@ -1,25 +1,47 @@
-import type { Credentials, Registration, Role, User } from '../types'
-import { call, TOKEN_KEY } from './api'
+import type { AuthResponse, Credentials, Registration, Role, User } from '../types'
+import { call, TOKEN_KEY, USER_KEY } from './api'
 
-/** Assumes a `{ token }` response and a JWT `role`/`roles` claim. The backend must still enforce authorization. */
-export function readUser(token: string | null): User | null {
-  try {
-    const part = token!.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
-    const c = JSON.parse(atob(part.padEnd(Math.ceil(part.length / 4) * 4, '=')))
-    if (c.exp && c.exp * 1000 < Date.now()) return null
-    const role = String(c.role ?? c.roles?.[0] ?? c.authorities?.[0] ?? '').replace('ROLE_', '') as Role
-    return ['CUSTOMER', 'RESTAURANT', 'RIDER', 'ADMIN'].includes(role) ? { name: c.name ?? c.sub ?? 'Account', role } : null
-  } catch { return null }
+const roles: Role[] = ['CUSTOMER', 'RESTAURANT', 'RIDER', 'ADMIN']
+
+function saveSession(response: AuthResponse, email: string): User {
+  if (!response.id || !response.token || !roles.includes(response.role)) {
+    throw new Error('The server returned an invalid authentication response.')
+  }
+  const user = { id: response.id, role: response.role, name: email }
+  sessionStorage.setItem(TOKEN_KEY, response.token)
+  sessionStorage.setItem(USER_KEY, JSON.stringify(user))
+  return user
 }
+
+function current(): User | null {
+  const token = sessionStorage.getItem(TOKEN_KEY)
+  if (!token) return null
+  try {
+    const encoded = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
+    const claims = JSON.parse(atob(encoded.padEnd(Math.ceil(encoded.length / 4) * 4, '=')))
+    if (claims.exp && claims.exp * 1000 <= Date.now()) return null
+    const stored = JSON.parse(sessionStorage.getItem(USER_KEY) ?? 'null') as User | null
+    const role = String(claims.role ?? '') as Role
+    if (!roles.includes(role) || typeof claims.sub !== 'string') return null
+    if (stored && stored.id === claims.sub && stored.role === role) return stored
+    return { id: claims.sub, role, name: claims.sub }
+  } catch {
+    return null
+  }
+}
+
 export const authService = {
   async login(body: Credentials) {
-    const { token } = await call<{ token: string }>('login', 'POST', body)
-    const user = readUser(token)
-    if (!user) throw new Error('The server returned an invalid or unsupported token.')
-    sessionStorage.setItem(TOKEN_KEY, token)
-    return user
+    const response = await call<AuthResponse>('login', 'POST', body)
+    return saveSession(response, body.email)
   },
-  register: (body: Registration) => call('register', 'POST', body),
-  logout: () => sessionStorage.removeItem(TOKEN_KEY),
-  current: () => readUser(sessionStorage.getItem(TOKEN_KEY)),
+  async register(body: Registration) {
+    const response = await call<AuthResponse>('register', 'POST', body)
+    return saveSession(response, body.email)
+  },
+  logout: () => {
+    sessionStorage.removeItem(TOKEN_KEY)
+    sessionStorage.removeItem(USER_KEY)
+  },
+  current,
 }

@@ -10,13 +10,11 @@ const nav: Record<Role, [string, string][]> = {
   RIDER: [['', 'Offers'], ['active', 'Active'], ['location', 'Location']],
   ADMIN: [['', 'Overview'], ['orders', 'Orders'], ['riders', 'Riders'], ['restaurants', 'Restaurants'], ['dispatch', 'Dispatch']],
 }
-const preview = import.meta.env.DEV && import.meta.env.VITE_UI_PREVIEW === 'true'
-
 /** Role-protected shell shared by all dashboards. */
 export default function DashboardLayout({ role }: { role: Role }) {
   const { user, logout } = useAuth()
-  if (!preview && !user) return <Navigate to="/login" replace />
-  if (!preview && user!.role !== role) return <Navigate to={`/${user!.role.toLowerCase()}`} replace />
+  if (!user) return <Navigate to="/login" replace />
+  if (user.role !== role) return <Navigate to={`/${user.role.toLowerCase()}`} replace />
   return (
     <div className="min-h-screen bg-soft md:flex">
       <aside className="border-b border-primary/10 bg-white p-4 md:sticky md:top-0 md:h-screen md:w-60 md:border-r">
@@ -28,7 +26,6 @@ export default function DashboardLayout({ role }: { role: Role }) {
         </nav>
       </aside>
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 p-4 md:p-8">
-        {preview && <p className="text-sm text-dark">UI preview mode: authentication is bypassed.</p>}
         <Outlet />
       </main>
     </div>

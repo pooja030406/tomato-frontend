@@ -1,12 +1,16 @@
-import type { Entity, MenuItem } from '../types'
+import type { MenuItem, Order, Restaurant } from '../types'
 import { call } from './api'
-type Id = string | number
+
 export const restaurantService = {
-  list: () => call<Entity[]>('restaurants'),
-  menu: (restaurantId?: Id) => call<MenuItem[]>('menu', 'GET', undefined, restaurantId),
-  addItem: (body: { name: string; price: number }) => call('menuCreate', 'POST', body),
-  removeItem: (id: Id) => call('menuDelete', 'DELETE', undefined, id),
-  orders: () => call<Entity[]>('restaurantOrders'),
-  history: () => call<Entity[]>('restaurantHistory'),
-  setStatus: (id: Id, status: string) => call('restaurantStatus', 'PATCH', { status }, id),
+  list: () => call<Restaurant[]>('restaurants'),
+  get: (restaurantId: string) => call<Restaurant>('restaurant', 'GET', undefined, { restaurantId }),
+  menu: (restaurantId: string) => call<MenuItem[]>('menu', 'GET', undefined, { restaurantId }),
+  addItem: (restaurantId: string, body: { name: string; price: number; available: boolean }) =>
+    call<MenuItem>('menu', 'POST', body, { restaurantId }),
+  updateItem: (restaurantId: string, itemId: string, body: { name: string; price: number; available: boolean }) =>
+    call<MenuItem>('menuItem', 'PUT', body, { restaurantId, itemId }),
+  updateProfile: (restaurantId: string, body: { name: string; lat: number; lng: number }) =>
+    call<Restaurant>('restaurant', 'PUT', body, { restaurantId }),
+  orders: (restaurantId: string) =>
+    call<Order[]>('restaurantOrders', 'GET', undefined, { restaurantId }),
 }

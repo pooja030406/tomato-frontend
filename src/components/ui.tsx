@@ -1,8 +1,8 @@
-import { Inbox, Loader2, PlugZap, TriangleAlert } from 'lucide-react'
+import { Inbox, Loader2, TriangleAlert } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useAsync } from '../hooks/useAsync'
-import { errorText, PendingError } from '../services/api'
+import { errorText } from '../services/api'
 import type { Entity } from '../types'
 
 export const Logo = () => (
@@ -12,13 +12,12 @@ export const Logo = () => (
   </Link>
 )
 export function State({ error, empty, retry }: { error?: unknown; empty?: string; retry?: () => void }) {
-  const pending = error instanceof PendingError
-  const Icon = pending ? PlugZap : error ? TriangleAlert : Inbox
+  const Icon = error ? TriangleAlert : Inbox
   return (
     <div role="status" className="rounded-2xl border border-dashed border-primary/30 bg-soft p-8 text-center">
       <Icon className="mx-auto mb-3 text-primary" />
       <p className="text-muted">{error ? errorText(error) : empty}</p>
-      {!!error && !pending && retry && <button className="btn mt-4" onClick={retry}>Try again</button>}
+      {!!error && retry && <button className="btn mt-4" onClick={retry}>Try again</button>}
     </div>
   )
 }
@@ -53,6 +52,9 @@ export function DataList<T extends Entity>({ title, load, empty, actions }: {
             <li key={item.id} className="card space-y-3 transition hover:shadow-lg">
               <div className="flex justify-between gap-2"><h3>{item.name ?? `#${item.id}`}</h3>{item.status && <span className="rounded-full bg-soft px-3 py-1 text-xs font-semibold text-dark">{item.status.replace(/_/g, ' ')}</span>}</div>
               {typeof item.price === 'number' && <p className="font-semibold">₹{item.price}</p>}
+              {typeof item.total === 'number' && <p className="font-semibold">Total: ₹{item.total}</p>}
+              {typeof item.payment_status === 'string' && <p className="text-sm text-muted">Payment: {item.payment_status}</p>}
+              {typeof item.available === 'boolean' && <p className="text-sm text-muted">{item.available ? 'Available' : 'Unavailable'}</p>}
               {actions && <div className="flex flex-wrap gap-2">{actions(item, reload)}</div>}
             </li>
           ))}

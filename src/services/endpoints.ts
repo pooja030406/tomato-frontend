@@ -1,16 +1,22 @@
-/**
- * Fill in from the Spring Boot controllers. `null` = pending integration (no request is sent).
- * Use `:id` for path parameters, e.g. '/your/orders/:id'.
- */
-export type Endpoint = string | null
-const keys = [
-  'login', 'register',
-  'restaurants', 'menu', 'menuCreate', 'menuDelete', 'restaurantOrders', 'restaurantHistory', 'restaurantStatus',
-  'placeOrder', 'myOrders', 'tracking',
-  'offers', 'acceptOffer', 'rejectOffer', 'deliveries', 'deliveryStatus', 'riderLocation',
-  'adminStats', 'adminOrders', 'adminRiders', 'adminRestaurants', 'adminDispatch',
-] as const
-export type EndpointKey = (typeof keys)[number]
-export const endpoints = Object.fromEntries(keys.map(k => [k, null])) as Record<EndpointKey, Endpoint>
-// Override here, e.g. endpoints.login = '/path/from/your/controller'
-endpoints.restaurants = '/api/restaurants'
+export const endpoints = {
+  login: '/api/auth/login',
+  register: '/api/auth/register',
+  restaurants: '/api/restaurants',
+  restaurant: '/api/restaurants/:restaurantId',
+  menu: '/api/restaurants/:restaurantId/menu',
+  menuItem: '/api/restaurants/:restaurantId/menu/:itemId',
+  restaurantOrders: '/api/restaurants/:restaurantId/orders',
+  placeOrder: '/api/orders',
+  myOrders: '/api/orders/my-orders',
+  order: '/api/orders/:orderId',
+  orderPayments: '/api/orders/:orderId/payments',
+  orderStatus: '/api/orders/:orderId/status',
+  tracking: '/api/orders/:orderId/track',
+  offers: '/api/riders/:riderId/offers',
+  acceptOffer: '/api/riders/:riderId/offers/:offerId/accept',
+  rejectOffer: '/api/riders/:riderId/offers/:offerId/reject',
+  riderLocation: '/api/riders/:riderId/location',
+} as const
+
+export type EndpointKey = keyof typeof endpoints
+export type EndpointParams = Record<string, string | number>
