@@ -39,10 +39,11 @@ export function Action({ run, children, alt, done }: { run: () => Promise<unknow
   )
 }
 /** Fetches and lists records with loading, empty and error states. */
-export function DataList<T extends Entity>({ title, load, empty, actions }: {
+export function DataList<T extends Entity>({ title, load, empty, actions, pollIntervalMs }: {
   title: string; load: () => Promise<T[]>; empty: string; actions?: (item: T, reload: () => void) => ReactNode
+  pollIntervalMs?: number
 }) {
-  const { data, error, loading, reload } = useAsync(load, [title])
+  const { data, error, loading, reload } = useAsync(load, [title], pollIntervalMs)
   return (
     <section className="space-y-4">
       <div className="flex items-center justify-between"><h2 className="text-2xl">{title}</h2><button className="btn btn-alt" onClick={reload}>Refresh</button></div>

@@ -10,7 +10,8 @@ export function Offers() {
   const riderId = user?.id ?? ''
   return <>
     <p className="text-sm text-muted">Share your location before accepting an offer; the backend checks rider availability and capacity.</p>
-    <DataList title="Delivery offers" load={() => api.offers(riderId)} empty="No delivery offers right now."
+    <DataList key={riderId} title="Delivery offers" load={() => api.offers(riderId)} empty="No delivery offers right now."
+      pollIntervalMs={5000}
       actions={(offer, reload) => <>
         <Action run={() => api.respond(riderId, offer, true)} done={reload}>Accept</Action>
         <Action alt run={() => api.respond(riderId, offer, false)} done={reload}>Reject</Action>
